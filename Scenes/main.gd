@@ -9,10 +9,9 @@ const SCROLL_SPEED : int = 4
 var screen_size : Vector2i
 var ground_height : int
 var pipes : Array
-const PIPE_DELAY : int = 100
-const PIPE_RANGE : int = 200
+const PIPE_DELAY : int = 500
+const PIPE_RANGE : int = 120
 var bird_one_dead : bool = false
-var bird_two_dead : bool = false
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -32,31 +31,23 @@ func new_game():
 	pipes.clear()
 	generate_pipes()
 	bird_one_dead = false
-	bird_two_dead = false
 	$Bird1.reset()
-	$Bird2.reset()
 	
 func _input(event):
 	if game_over == false:
 		if game_running == false:
 			if (event is InputEventMouseButton and event.pressed and (event.button_index == MOUSE_BUTTON_LEFT or event.button_index == MOUSE_BUTTON_RIGHT)) \
-			or (event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_W or event.keycode == KEY_UP)):
+			or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_W):
 				start_game()
 		elif event is InputEventKey and event.pressed and not event.echo:
 			if event.keycode == KEY_W and $Bird1.flying and not bird_one_dead:
 				$Bird1.flap()
 				check_top($Bird1)
-			elif event.keycode == KEY_UP and $Bird2.flying and not bird_two_dead:
-				$Bird2.flap()
-				check_top($Bird2)
-
 
 func start_game():
 	game_running = true
 	$Bird1.flying = true
-	$Bird2.flying = true
 	$Bird1.flap()
-	$Bird2.flap()
 	$PipeTimer.start()
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -97,22 +88,17 @@ func kill_bird(bird):
 		bird_one_dead = true
 		$Bird1.falling = true
 		$Bird1.flying = false
-	elif bird == $Bird2 and not bird_two_dead:
-		bird_two_dead = true
-		$Bird2.falling = true
-		$Bird2.flying = false
 		
 	check_game_over()
 
 func check_game_over():
-	if bird_one_dead and bird_two_dead:
+	if bird_one_dead:
 		stop_game()
 		
 func stop_game():
 	$PipeTimer.stop()
 	$GameOver.show()
 	$Bird1.flying = false
-	$Bird2.flying = false
 	game_running = false
 	game_over = true
 
@@ -124,9 +110,6 @@ func _on_ground_hit(body) -> void:
 	if body == $Bird1:
 		$Bird1.falling = false
 		kill_bird($Bird1)
-	elif body == $Bird2:
-		$Bird2.falling = false
-		kill_bird($Bird2)
 
 func _on_game_over_restart() -> void:
 	new_game()
