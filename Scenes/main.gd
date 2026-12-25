@@ -1,11 +1,15 @@
 extends Node
 
 @export var pipe_scene : PackedScene
+@export var bpm: float = 100.0
+@export var beats_per_pipe : int = 2
+@export var song_start_offset : float = 0.0 # will adjust later if needed
+
 var game_running : bool
 var game_over : bool
 var scroll
 var score
-const SCROLL_SPEED : int = 4
+const SCROLL_SPEED : float = 240.0
 var screen_size : Vector2i
 var ground_height : int
 var pipes : Array
@@ -13,10 +17,22 @@ const PIPE_DELAY : int = 500
 const PIPE_RANGE : int = 120
 var bird_one_dead : bool = false
 
+var spawn_interval : float
+var next_beat_time : float = 4.0
+var travel_lead_time : float
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	screen_size = get_window().size
 	ground_height = $Ground.get_node("Sprite2D").texture.get_height()
+	
+	var seconds_per_beat = 60.0 / bpm
+	spawn_interval = seconds_per_beat * beats_per_pipe
+	
+	var spawn_x = screen_size.x + PIPE_DELAY
+	var distance_to_bird = spawn_x - $Bird1.position.x
+	travel_lead_time = distance_to_bird / SCROLL_SPEED
+	
 	new_game()
 
 func new_game():
@@ -29,9 +45,12 @@ func new_game():
 	$GameOver.hide()
 	get_tree().call_group("pipes", "queue_free")
 	pipes.clear()
-	generate_pipes()
 	bird_one_dead = false
 	$Bird1.reset()
+	
+	next_beat_time = song_start_offset
+	while next_beat_time < travel_lead_time:
+		next_beat_time += spawn_interval
 	
 func _input(event):
 	if game_over == false:
@@ -48,12 +67,13 @@ func start_game():
 	game_running = true
 	$Bird1.flying = true
 	$Bird1.flap()
-	$PipeTimer.start()
+	$MusicPlayer.play()
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	if game_running:
-		scroll += SCROLL_SPEED
+		var move_amount = SCROLL_SPEED * delta
+		scroll += move_amount
 		# reset scroll
 		if scroll >= screen_size.x:
 			scroll = 0
@@ -61,9 +81,13 @@ func _process(delta: float) -> void:
 		$Ground.position.x = -scroll
 		for pipe in pipes:
 			pipe.position.x -= SCROLL_SPEED
-
-func _on_pipe_timer_timeout() -> void:
-	generate_pipes()
+			
+		var song_position = $MusicPlayer.get_playback_position() + AudioServer.get_time_since_last_mix()
+		song_position -= AudioServer.get_output_latency()
+		
+		if song_position + travel_lead_time >= next_beat_time:
+			generate_pipes()
+			next_beat_time += spawn_interval
 	
 func generate_pipes():
 	var pipe = pipe_scene.instantiate()
@@ -96,7 +120,7 @@ func check_game_over():
 		stop_game()
 		
 func stop_game():
-	$PipeTimer.stop()
+	$MusicPlayer.stop()
 	$GameOver.show()
 	$Bird1.flying = false
 	game_running = false
