@@ -1,19 +1,19 @@
 extends Node
 
 @export var pipe_scene : PackedScene
-@export var bpm: float = 100.0
-@export var beats_per_pipe : int = 2
+@export var bpm: float = 97.0
+@export var beats_per_pipe : int = 1
 @export var song_start_offset : float = 0.0 # will adjust later if needed
 
 var game_running : bool
 var game_over : bool
 var scroll
 var score
-const SCROLL_SPEED : float = 240.0
+const SCROLL_SPEED : float = 20.0
 var screen_size : Vector2i
 var ground_height : int
 var pipes : Array
-const PIPE_DELAY : int = 500
+const PIPE_DELAY : int = 200
 const PIPE_RANGE : int = 120
 var bird_one_dead : bool = false
 
