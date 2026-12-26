@@ -68,6 +68,7 @@ func start_game():
 	$Bird1.flying = true
 	$Bird1.flap()
 	$MusicPlayer.play()
+	$Visualizer.set_process(true)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:

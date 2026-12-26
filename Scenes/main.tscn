@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" uid="uid://ctiub5b5qtdfh" path="res://Scenes/ground.tscn" id="4_jjvhh"]
 [ext_resource type="PackedScene" uid="uid://c6r42lwbtqevq" path="res://Scenes/game_over.tscn" id="6_21xkr"]
 [ext_resource type="AudioStream" uid="uid://dhiwcx7ljnu5q" path="res://assets/santa-claus.mp3" id="7_6bp64"]
+[ext_resource type="Script" uid="uid://dp6l0tngydai6" path="res://Scenes/visualizer.gd" id="8_ynf5e"]
+[ext_resource type="Texture2D" uid="uid://c8naxkf10tjuu" path="res://assets/pipe.png" id="9_hptm8"]
 
 [node name="Main" type="Node" unique_id=1498549245]
 script = ExtResource("1_8gbba")
@@ -40,6 +42,12 @@ text = "SCORE: 0"
 
 [node name="MusicPlayer" type="AudioStreamPlayer" parent="." unique_id=171882129]
 stream = ExtResource("7_6bp64")
+bus = &"Music"
+
+[node name="Visualizer" type="Node2D" parent="." unique_id=1611574339]
+z_index = 1
+script = ExtResource("8_ynf5e")
+pipe_texture = ExtResource("9_hptm8")
 
 [connection signal="hit" from="Ground" to="." method="_on_ground_hit"]
 [connection signal="timeout" from="PipeTimer" to="." method="_on_pipe_timer_timeout"]
