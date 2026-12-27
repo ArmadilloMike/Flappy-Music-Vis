@@ -1,6 +1,6 @@
 # Advent Flappy Bird
 
-This is a simple flappy bird game I made in Godot for Hackclub Advent.
+This is a simple flappy bird game I made in Godot for Hackclub Advent Day 10. It has a built in music visualizer and pipes that are synced to the beat.
 
 ## Play
 You can play the game at [https://armadillomike.itch.io/advent-flappy-bird](https://armadillomike.itch.io/advent-flappy-bird)
