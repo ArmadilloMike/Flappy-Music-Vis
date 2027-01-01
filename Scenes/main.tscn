@@ -43,6 +43,7 @@ text = "SCORE: 0"
 [node name="MusicPlayer" type="AudioStreamPlayer" parent="." unique_id=171882129]
 stream = ExtResource("7_6bp64")
 bus = &"Music"
+playback_type = 1
 
 [node name="Visualizer" type="Node2D" parent="." unique_id=1611574339]
 z_index = 1
